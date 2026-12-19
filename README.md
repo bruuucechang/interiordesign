@@ -14,21 +14,21 @@
 <!-- /readme:recent -->
 
 ## 這是什麼
-<!-- readme:about 2026-11-20 -->
-Interior Designer 適合想規劃房間格局、家具和照明配置的人。可以畫牆、門窗與房間，擺放家具和水電設備，標註尺寸，再切換到 3D 查看空間。
+<!-- readme:about 2026-12-20 -->
+這是一個室內設計工具，讓你用 2D 平面圖規劃空間，並即時切換到 3D 預覽設計成果。它適合想要規劃房間格局、家具擺放與照明配置的人使用。
 
-工具支援房間面積計算、照度分析、空間健檢與第一人稱行走，也能匯出圖面、報表和 3D 模型。除了瀏覽器版本，也有使用本機資料庫的桌面版。
+主要功能包含繪製牆體、門窗與房間，並能擺放家具和水電設備、標註尺寸。系統支援房間面積計算、照度分析、空間健檢與第一人稱行走檢視，也能匯出圖面、報表與 3D 模型。除了瀏覽器版本，也提供使用本機資料庫的桌面版。
 
-目前已有繪圖、預覽和匯出功能，近期持續改善行走操作、3D 效能與空間健檢。工作紀錄中仍列有廚房與陽台之間的牆面落差待處理。
+目前已有繪圖、預覽和匯出功能，近期持續改善行走操作、3D 效能與空間健檢。工作紀錄中仍列有廚房與陽台之間的牆面落差待處理。截至 2026 年 12 月 19 日。
 <!-- /readme:about -->
 
 ## 架構
-<!-- readme:arch 2026-11-20 -->
-前端負責讓使用者畫圖和編輯：介面將操作交給編輯器，編輯器更新方案資料，再把結果畫成 2D 平面圖或 3D 場景。
+<!-- readme:arch 2026-12-20 -->
+前端在瀏覽器中提供 2D 編輯器和 3D 檢視。使用者的操作由介面交給編輯器處理，方案資料再用來繪製平面圖和建立 3D 場景。
 
-FastAPI 後端負責方案儲存、牆體和房間辨識、尺寸鏈、DXF 匯入與報表。一般伺服器版使用 PostgreSQL；桌面版在本機啟動後端、使用 SQLite，並以瀏覽器顯示畫面。
+後端使用 FastAPI，負責儲存方案、辨識底圖牆體與房間、計算尺寸鏈、匯入 DXF 和產生報表。一般伺服器版使用 PostgreSQL；桌面版在本機啟動後端，使用 SQLite，並透過瀏覽器顯示畫面。
 
-瀏覽器也會保留方案的本機鏡像。離線時可繼續編輯，恢復連線後會補送尚未同步的變更。
+瀏覽器也會保留方案的本機鏡像與刪除紀錄。離線時的變更會留在本機，恢復連線後再嘗試同步。
 
 ```mermaid
 flowchart LR
@@ -36,28 +36,27 @@ flowchart LR
     Front -->|2D 平面圖與 3D 場景| User
     Front -->|方案鏡像與刪除紀錄| Local["瀏覽器 localStorage"]
     Local -->|本機方案與刪除紀錄| Front
-    Front -->|HTTP 方案、辨識、匯入與報表請求| API["FastAPI 後端"]
-    API -->|方案、辨識結果與報表| Front
+    Front -->|HTTP 方案、辨識、DXF 與報表請求| API["FastAPI 後端"]
+    API -->|方案、計算結果與報表| Front
     API -->|方案讀寫| DB["PostgreSQL 或 SQLite"]
     DB -->|已儲存方案| API
     Desktop["桌面版啟動程式"] -->|啟動本機後端| API
-    Desktop -->|開啟瀏覽器網址| Front
+    Desktop -->|開啟本機網址| Front
 ```
 
 ### 前端編輯與顯示
 
 ```mermaid
 flowchart LR
-    Main["client/src/main.ts"] -->|初始化介面| UI["client/src/ui/ui.ts"]
+    Main["client/src/main.ts"] -->|建立介面| UI["client/src/ui/ui.ts"]
     Main -->|建立編輯器| Editor["client/src/core/editor.ts"]
     Main -->|建立方案資料| Doc["client/src/model/doc.ts"]
-    Main -->|建立 3D 檢視| View3D["client/src/core/view3d.ts"]
+    Main -->|建立 3D 檢視| View["client/src/core/view3d.ts"]
     UI -->|編輯操作| Editor
     Editor -->|選取、繪圖與放置操作| Tools["client/src/tools"]
-    Tools -->|物件變更| Doc
-    Editor -->|繪製要求| Renderer["client/src/core/renderer.ts"]
-    Doc -->|平面圖資料| Renderer
-    Main -->|方案資料| View3D
+    Editor -->|方案資料與繪製要求| Renderer["client/src/core/renderer.ts"]
+    Doc -->|方案變更通知| Editor
+    Main -->|方案資料| View
 ```
 
 ### 存檔與同步
@@ -80,13 +79,13 @@ flowchart LR
 flowchart LR
     Main["server/app/main.py"] -->|掛載 API 路由| Routes["server/app/routers/__init__.py"]
     Routes -->|計算請求| Compute["server/app/routers/compute.py"]
-    Routes -->|DXF 匯入請求| DxfR["server/app/routers/dxf.py"]
+    Routes -->|DXF 請求| DxfR["server/app/routers/dxf.py"]
     Routes -->|方案讀寫請求| Projects["server/app/routers/projects.py"]
     Routes -->|報表請求| Reports["server/app/routers/reports.py"]
     Compute -->|牆體資料| Rooms["server/app/rooms.py"]
     Compute -->|底圖影像| Detect["server/app/detect.py"]
     Compute -->|牆體與物件資料| Dim["server/app/dimensions.py"]
-    DxfR -->|DXF 資料與圖層選擇| DXF["server/app/dxf.py"]
+    DxfR -->|DXF 檔案與圖層選擇| DXF["server/app/dxf.py"]
     Projects -->|方案讀寫| DB["server/app/db.py"]
     Reports -->|讀取已儲存方案| DB
     Reports -->|方案資料| Report["server/app/report.py"]
@@ -111,7 +110,7 @@ flowchart LR
 <!-- /readme:arch -->
 
 ## 怎麼跑
-<!-- readme:run 2026-11-20 -->
+<!-- readme:run 2026-12-20 -->
 本機開發需要 Node.js 20 以上、Python 3.11 以上及 PostgreSQL。安裝依賴並建立資料庫後，啟動前端與後端：
 
 ```bash
