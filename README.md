@@ -4,13 +4,13 @@
 
 ## 最近更新
 <!-- readme:recent 自動產生，不要手改 -->
+- [2026-12-23](docs/worklog/2026-12-23.md)：docs(readme): 更新最近更新
 - [2026-12-22](docs/worklog/2026-12-22.md)：docs(readme): 更新最近更新
 - [2026-12-21](docs/worklog/2026-12-21.md)：docs(readme): 更新最近更新
 - [2026-12-20](docs/worklog/2026-12-20.md)：docs(readme): 更新最近更新；docs(readme): 重寫說明與架構
 - [2026-12-19](docs/worklog/2026-12-19.md)：docs(readme): 更新最近更新
 - [2026-12-18](docs/worklog/2026-12-18.md)：docs(readme): 更新最近更新
 - [2026-12-17](docs/worklog/2026-12-17.md)：docs(readme): 更新最近更新
-- [2026-12-16](docs/worklog/2026-12-16.md)：docs(readme): 更新最近更新
 <!-- /readme:recent -->
 
 ## 這是什麼
